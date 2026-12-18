@@ -6,14 +6,15 @@
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Base Model](https://img.shields.io/badge/Model-Inkling--2--Mini%20(26.4B--A3B)-111827?logo=huggingface&logoColor=FFD21E)](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
+[![HF Adapter](https://img.shields.io/badge/HF%20Adapter-inkling--2--mini--vuln--triage--lora-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/pradhankukiran/inkling-2-mini-vuln-triage-lora)
 [![Quantized Base](https://img.shields.io/badge/QLoRA-Unsloth%20BNB%204--bit-059669)](https://huggingface.co/unsloth/Inkling-2-Mini-unsloth-bnb-4bit)
 [![Transformers](https://img.shields.io/badge/Transformers-%3E%3D5.24-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/docs/transformers)
 [![Compute](https://img.shields.io/badge/GPU-Modal%20L40S%20(48%20GB)-7C3AED)](https://modal.com/)
 [![Data Audit](https://img.shields.io/badge/Leakage%20Audit-0%20Cross--Split%20Overlaps-16A34A)](reports/data_audit.json)
 [![Pydantic](https://img.shields.io/badge/Schema-Pydantic%20v2-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 [![DuckDB](https://img.shields.io/badge/Data%20Engine-DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
-[![Tests](https://img.shields.io/badge/Tests-11%20Passed%20(pytest)-0A9EDC?logo=pytest&logoColor=white)](tests/)
-[![Modal Spend](https://img.shields.io/badge/Total%20GPU%20Spend-%2410.47-16A34A)](reports/train_summary_main.json)
+[![Tests](https://img.shields.io/badge/Tests-12%20Passed%20(pytest)-0A9EDC?logo=pytest&logoColor=white)](tests/)
+[![Modal Spend](https://img.shields.io/badge/Total%20GPU%20Spend-%2415.25%20%2F%20%2430-16A34A)](reports/train_summary_main.json)
 [![Ruff](https://img.shields.io/badge/Lint-Ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
 [![uv](https://img.shields.io/badge/Package%20Manager-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 [![Model License](https://img.shields.io/badge/Model%20License-Apache--2.0-blue)](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
@@ -113,30 +114,42 @@ Verified directly against `unsloth/Inkling-2-Mini-unsloth-bnb-4bit`'s model card
 
 ## Results (Locked Zero-Leakage Test Set, `n = 2,686`)
 
-Total Modal compute spend across debugging, weight caching, smoke test, baseline eval, **3h 40m QLoRA training** (`1,047` steps, `peak_vram_gb=37.59`, `eval_loss: 0.1512 → 0.1311`), and full test eval: **`$10.47`**.
+Published LoRA adapter & model card: **[`pradhankukiran/inkling-2-mini-vuln-triage-lora`](https://huggingface.co/pradhankukiran/inkling-2-mini-vuln-triage-lora)**.
 
-*Note: Stock `Inkling-2-Mini` emits `<|content_thinking|>` even with `Thinking effort level: 0`, so its baseline used `--prefill-content-text` (direct JSON) and also reports **content-only** scores (wrapping bare arrays like `["CWE-732"]`) for an honest comparison. Our fine-tuned model ran with **`prefill=False`** (native direct JSON).*
+Total Modal `L40S` credit spend across debugging, weight caching, smoke test, stock baseline, **`main` QLoRA training** (`1,047` steps, `3h 38m 49s`, `peak_vram_gb=37.59`, `eval_loss: 0.1512 → 0.1311`), full test eval, tail-preserving patch re-evals, **`sev_natural` ablation** (`375` steps, `58m 50s`, + test eval), and an early-stopped `main_ep2` run: **`$15.25` / `$30.00`** (`$0.00` billed; `$14.75` credits remaining).
+
+*Note: Stock `Inkling-2-Mini` emits `<|content_thinking|>` even with `Thinking effort level: 0`, so its baseline used `--prefill-content-text` (direct JSON) and also reports **content-only** scores (wrapping bare arrays like `["CWE-732"]`) for an honest comparison. Fine-tuned runs used **`prefill=False`** (native direct JSON). Patch rows below reflect the tail-preserving truncation re-eval (`reports/metrics_*_patch_fix_test.json`).*
 
 | Task (`n`) | Metric | Stock (Strict) | Stock (Content-Only) | **Fine-Tuned `main`** | Published HF Reference* |
 | :--- | :--- | ---: | ---: | ---: | :--- |
-| **Overall Format** (`2,686`) | Raw schema pass | 57.6% *(prefill)* | — | **`98.3%`** *(no prefill)* | `100%` on `attack`/`cwe`/`joint_sev_cwe` |
-| **`severity`** (`1,000`) | Acc / **Macro-F1** | 0.527 / 0.339 | *(same)* | **0.553 / 0.486** | `CIRCL` RoBERTa: `0.742` / `0.652` |
+| **Overall Format** (`2,686`) | Raw schema pass | 58.9% *(prefill)* | — | **`99.93%`** *(no prefill)* | `2,684/2,686` (`100%` on 5/6 tasks) |
+| **`severity`** (`1,000`) | Acc / **Macro-F1** / MAE | 0.527 / 0.339 / 0.511 | *(same)* | **0.553 / 0.486 / 0.549** | `CIRCL` RoBERTa: `0.742` / `0.652` |
 | **`severity` v3/v4** (`853`) | Accuracy | 0.531 | *(same)* | **`0.589`** *(v4.0: `+19.5 pts`)* | — |
 | **`cwe`** (`1,005`) | **EM / Micro-F1 / Macro-F1** | 0.043 / 0.081 / 0.064 | 0.456 / 0.464 / — | **`0.627 / 0.658 / 0.630`** | `exploitintel` Qwen3-8B: `0.676 / 0.702 / 0.511` |
 | **`cwe` Easy / Hard** (`143`/`862`) | Exact-Match | 0.056 / 0.041 | — | **`0.685 / 0.617`** *(6.8 pt gap)* | Qwen3-8B: `0.841 / 0.605` *(23.6 pt gap)* |
-| **`attack`** (`102`) | **Micro-F1 / Recall / Macro-F1** | 0.008 / 0.005 / 0.001 | 0.251 / 0.175 / — | **`0.394 / 0.416 / 0.103`** *(CI: `[0.336, 0.459]`)* | `CIRCL` RoBERTa: `0.410` F1 / `0.177` macro |
+| **`attack`** (`102`) | **Micro-F1 / Micro-Rec / Macro-F1** | 0.008 / 0.004 / 0.001 | 0.251 / 0.175 / — | **`0.394 / 0.365 / 0.103`** *(CI: `[0.336, 0.459]`)* | `CIRCL` RoBERTa: `0.410` F1 / `0.177` macro |
 | **`joint_sev_cwe`** (`300`) | All-EM · Sev · CWE F1 | 0.260 · 0.553 · 0.479 | *(same)* | **`0.420 · 0.633 · 0.669`** | Paired single-task CWE: `0.678` F1 |
-| **`patch_diff_only`** (`92`) | EM / Micro-F1 / Macro-F1 | 0.065 / 0.100 / 0.043 | 0.370 / 0.450 / — | **`0.391 / 0.434 / 0.214`** | *(4 truncation errors)* |
-| **`patch_full`** (`187`) | Sev Acc / CWE F1 | 0.385 / 0.451 | *(same)* | **`0.471 / 0.497`** | Valid-JSON sev (`n=148`): **`0.595`** vs `0.493` |
+| **`patch_diff_only`** (`92`) | EM / Micro-F1 / Macro-F1 | 0.022 / 0.034 / 0.013 | 0.391 / 0.464 / — | **`0.413 / 0.437 / 0.217`** | **`92/92`** *(100% schema pass)* |
+| **`patch_full`** (`187`) | Sev Acc / Macro-F1 / CWE F1 | 0.497 / 0.347 / 0.550 | *(same)* | **`0.567 / 0.402 / 0.597`** | **`187/187`** *(100% schema pass)* |
 
-*\*Published HF references use different upstream splits (`CIRCL/vulnerability-scores` includes CSAF rows; `exploitintel` caps a separate split).*
+*\*Published HF references use different upstream splits (`CIRCL/vulnerability-scores` includes CSAF rows; `exploitintel` caps a separate split). On `attack`, `main` sample recall is **`0.416`** vs. stock content-only `0.207`.*
+
+### Severity Prior Ablation (`sev_natural` vs. balanced `main`, `n = 1,000`)
+
+| Model | Schema Pass | Acc | Macro-F1 | MAE | Low Rec (`41`) | Crit Rec (`118`) | v2.0 | v3.1 | v4.0 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock *(prefill)* | 99.8% | 0.527 | 0.339 | 0.511 | 0.146 | 0.034 | 0.503 | 0.548 | 0.383 |
+| **`main`** *(1,500/tier, v3.1/v4.0)* | 99.8% | 0.553 | **0.486** | 0.549 | **0.634** | **0.610** | 0.347 | 0.586 | 0.578 |
+| **`sev_natural`** *(natural prior + v2/v3/v4)* | **100.0%** | **0.639** | 0.418 | **0.384** | 0.049 | 0.136 | **0.565** | **0.657** | **0.625** |
+
+*`sev_natural` (`train_sev_natural.jsonl`, `6,000` rows, `375` steps, `58m 50s`, `~ $1.95`) changed both the class prior (`Low=273, Med=2,773, High=2,226, Crit=728`) and the CVSS version mix (`2.0=897, 3.0=672, 3.1=3,579, 4.0=852`), lifting overall accuracy **`+8.6 pts`** (`-0.165` MAE) while sacrificing minority `Low`/`Critical` recall. Note v3.1 and v4.0 improved independently (`+7.1` / `+4.7 pts` vs. `main`).*
 
 ### Key diagnostics (see [`reports/error_analysis.md`](reports/error_analysis.md))
 
-- **All `43` patch JSON errors (`39` `patch_full`, `4` `patch_diff_only`) were right-truncation bugs:** high-token-density diffs/lockfiles crossed `max_length=2048` and lost the trailing `<|end_message|><|message_model|>` marker (`min=5,393` chars on all 39 failures vs. `p50=4,403` on valid rows).
+- **Tail-preserving truncation eliminated patch format failures (`43 → 0`):** Keeping the trailing 64 prompt tokens intact during eval moved `main` patch tasks from `236/279` (`84.6%`) to **`279/279` (`100.0%`)**, and `sev_natural` hit **`1,000/1,000` (`100.0%`)** on `severity`. The only 2 remaining format errors across the combined `2,686` rows were 2 oversized `severity` advisories from the pre-fix `main_test` run (`te-sev-CVE-2022-49176`, `te-sev-GHSA-6pq8-jhm2-2vcw`).
+- **Paired *Semantic Trap* probe (`n=92` same `vuln_id`s):** `patch_diff_only` achieved `0.413` EM / `0.437` micro-F1 without descriptions or commit messages vs. `0.565` EM / `0.597` micro-F1 for `patch_full` (`+0.152` EM / `+0.160` micro-F1).
 - **Zero-overfit training curve ([`reports/train_summary_main.json`](reports/train_summary_main.json)):** `eval_loss` decreased strictly every checkpoint: `0.1512` (200) → `0.1464` (400) → `0.1365` (600) → `0.1339` (800) → `0.1316` (1,000) → **`0.1311`** (1,047).
-- **Minority-class recovery vs. natural prior:** `1,500`-balanced severity lifted `Low` recall (`14.6% → 63.4%`) and `Critical` recall (`3.4% → 61.0%`), driving **`+14.7 pts` macro-F1**; meanwhile `joint_sev_cwe` (natural prior) achieved **`0.633` accuracy / `0.498` macro-F1**.
-- **Latency & footprint:** `p50 = 465.8 ms`, `p95 = 2,612.8 ms` (length-sorted `batch_size=24`, no `causal_conv1d`), mean `18.4` output tokens, **`0.19%` CWE OOV**, **`0.0%` ATT&CK OOV**.
+- **Latency & footprint:** `p50 = 465.8 ms`, `p95 = 2,612.8 ms` on `main_test` (length-sorted `batch_size=24`, no `causal_conv1d`, mean `18.4` output tokens); patch batches (`bs=12 → 8 → 6`) ran at `p50 = 2,126.3 ms`; `sev_natural` `severity` ran at `p50 = 222.1 ms`. OOV rates: **`0.19%` CWE**, **`0.0%` ATT&CK**, **`0.0%` `patch_full` CWE**.
 
 ---
 
@@ -210,5 +223,7 @@ modal run src/vuln_triage/modal_app.py --mode eval --split test \
 - [x] 15-step Modal smoke test (VRAM & cost check)
 - [x] Stock `Inkling-2-Mini` baseline evaluation (`reports/metrics_stock_baseline_test.json`)
 - [x] Full `main` QLoRA training run, test evaluation, & error analysis (`reports/error_analysis.md`)
-- [ ] Optional ablations (natural-prior severity, middle-truncated patch eval, epoch 2)
-- [ ] Publish LoRA adapter & model card to Hugging Face
+- [x] Fix patch truncation with tail-preserving encoding & dynamic batching (`279/279 = 100.0%` patch schema pass)
+- [x] Natural-prior severity ablation (`reports/metrics_sev_natural_test_test.json`)
+- [x] Publish `main` LoRA adapter & model card to Hugging Face ([`pradhankukiran/inkling-2-mini-vuln-triage-lora`](https://huggingface.co/pradhankukiran/inkling-2-mini-vuln-triage-lora))
+- [ ] Optional epoch 2 continuation (stopped early for wall-time budget; note `modal_app.py` currently calls `cache_vol.commit()` only at end of training and does not wire `resume_from_checkpoint`, so resuming mid-run requires adding periodic volume commits first)
