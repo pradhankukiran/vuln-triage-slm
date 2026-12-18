@@ -3,6 +3,22 @@
 from __future__ import annotations
 
 from vuln_triage.eval import clean_generation, evaluate_rows
+from vuln_triage.train import truncate_prompt_preserving_tail
+
+
+def test_truncate_prompt_preserving_tail() -> None:
+    class _FakeTok:
+        def encode(self, text: str, add_special_tokens: bool = False) -> list[int]:
+            return list(range(len(text)))
+
+    tok = _FakeTok()
+    short_ids = truncate_prompt_preserving_tail(tok, "abcdef", max_length=20, tail_tokens=4)
+    assert short_ids == [0, 1, 2, 3, 4, 5]
+
+    long_ids = truncate_prompt_preserving_tail(tok, "x" * 100, max_length=20, tail_tokens=5)
+    assert len(long_ids) == 20
+    assert long_ids[:15] == list(range(15))
+    assert long_ids[-5:] == [95, 96, 97, 98, 99]
 
 
 def test_clean_generation_strips_thinking_tags_and_optional_fences() -> None:

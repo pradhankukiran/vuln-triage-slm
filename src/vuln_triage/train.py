@@ -77,6 +77,22 @@ def _stratified_val_subset(
     return picked
 
 
+def truncate_prompt_preserving_tail(
+    tok: Any,
+    prompt: str,
+    max_length: int,
+    *,
+    tail_tokens: int = 64,
+) -> list[int]:
+    """Encode a prompt without ever slicing off the trailing chat turn markers."""
+    ids: list[int] = tok.encode(prompt, add_special_tokens=False)
+    if len(ids) <= max_length:
+        return ids
+    keep_tail = min(tail_tokens, max_length // 4)
+    keep_head = max_length - keep_tail
+    return ids[:keep_head] + ids[-keep_tail:]
+
+
 def _load_model_and_tokenizer(cfg: dict[str, Any], *, adapter_dir: Path | None = None):
     from unsloth import FastModel
 
@@ -122,6 +138,8 @@ def train(
     output_dir: Path | None = None,
     max_steps: int | None = None,
     smoke_test: bool = False,
+    init_adapter_dir: Path | None = None,
+    learning_rate_override: float | None = None,
 ) -> dict[str, Any]:
     """Run Unsloth QLoRA SFT with completion-only loss and val-only checkpointing."""
     # Unsloth must be imported BEFORE trl/transformers/peft so all patches apply.
@@ -150,8 +168,19 @@ def train(
         int(cfg["seed"]),
     )
 
-    model, tok = _load_model_and_tokenizer(cfg)
-    model = _attach_lora(model, cfg)
+    if init_adapter_dir is not None:
+        model, tok = _load_model_and_tokenizer(cfg, adapter_dir=init_adapter_dir)
+        from unsloth import FastModel
+
+        FastModel.for_training(model)
+        # Ensure loaded adapter weights are marked trainable.
+        for name, param in model.named_parameters():
+            if "lora_" in name:
+                param.requires_grad = True
+        print(f"Resumed LoRA adapter weights from {init_adapter_dir}")
+    else:
+        model, tok = _load_model_and_tokenizer(cfg)
+        model = _attach_lora(model, cfg)
     model.print_trainable_parameters()
 
     def _to_text(rows: list[dict[str, Any]]) -> Dataset:
@@ -191,6 +220,11 @@ def train(
     eval_strategy = "no" if smoke_test else str(tcfg["eval_strategy"])
     save_strategy = "no" if smoke_test else str(tcfg["save_strategy"])
 
+    lr = (
+        float(learning_rate_override)
+        if learning_rate_override is not None
+        else float(tcfg["learning_rate"])
+    )
     sft_args = SFTConfig(
         output_dir=str(out_dir / "checkpoints"),
         dataset_text_field="text",
@@ -200,7 +234,7 @@ def train(
         gradient_accumulation_steps=int(tcfg["gradient_accumulation_steps"]),
         num_train_epochs=float(tcfg["num_train_epochs"]),
         max_steps=steps,
-        learning_rate=float(tcfg["learning_rate"]),
+        learning_rate=lr,
         lr_scheduler_type=str(tcfg["lr_scheduler_type"]),
         warmup_steps=tcfg["warmup_steps"],
         weight_decay=float(tcfg["weight_decay"]),
@@ -284,6 +318,8 @@ def train(
         "train_loss": round(float(train_result.training_loss), 4),
         "best_model_checkpoint": trainer.state.best_model_checkpoint,
         "best_metric": trainer.state.best_metric,
+        "init_adapter_dir": str(init_adapter_dir) if init_adapter_dir else None,
+        "learning_rate": lr,
         "log_history": trainer.state.log_history,
         "adapter_dir": None if smoke_test else str(adapter_out),
     }
@@ -304,6 +340,7 @@ def generate_predictions(
     limit: int | None = None,
     batch_size: int | None = None,
     prefill_content_text: bool = False,
+    tasks_filter: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Run deterministic greedy inference on a JSONL split using stock model or LoRA adapter."""
     import torch
@@ -318,6 +355,9 @@ def generate_predictions(
     reasoning_effort = str(mcfg.get("reasoning_effort", "none"))
 
     rows = load_jsonl(gold_jsonl)
+    if tasks_filter:
+        allowed = set(tasks_filter)
+        rows = [r for r in rows if r["task"] in allowed]
     if limit is not None:
         rows = rows[:limit]
 
@@ -334,50 +374,68 @@ def generate_predictions(
             eos_ids.append(int(tid))
     print(f"Stop eos_ids={eos_ids}, pad_token_id={tok.pad_token_id}, prefill={prefill_content_text}")
 
-    prompts = [
-        render_chat(
+    encoded_prompts = [
+        truncate_prompt_preserving_tail(
             tok,
-            r["messages"][:-1],
-            add_generation_prompt=True,
-            reasoning_effort=reasoning_effort,
+            render_chat(
+                tok,
+                r["messages"][:-1],
+                add_generation_prompt=True,
+                reasoning_effort=reasoning_effort,
+            )
+            + ("<|content_text|>" if prefill_content_text else ""),
+            max_seq,
         )
-        + ("<|content_text|>" if prefill_content_text else "")
         for r in rows
     ]
+    n_trunc = sum(
+        1
+        for r, ids in zip(rows, encoded_prompts)
+        if len(ids) == max_seq
+    )
+    print(f"Encoded {len(encoded_prompts)} prompts (capped at {max_seq} w/ preserved tail: {n_trunc})")
 
-    # Sort by prompt length so short CVEs aren't padded to long patch diffs in a batch.
-    order = sorted(range(len(prompts)), key=lambda idx: len(prompts[idx]))
+    # Sort by token length and cap batch size on long sequences to prevent VRAM pressure.
+    order = sorted(range(len(encoded_prompts)), key=lambda idx: len(encoded_prompts[idx]))
     preds_by_idx: dict[int, dict[str, Any]] = {}
-    total = len(prompts)
+    total = len(encoded_prompts)
     t_start = time.perf_counter()
 
-    for i in range(0, total, bs):
-        batch_idxs = order[i : i + bs]
+    pad_id = int(tok.pad_token_id)
+    cursor = 0
+    batch_num = 0
+    while cursor < total:
+        # Peek ahead to pick safe batch size based on longest item in candidate batch
+        cand_end = min(cursor + bs, total)
+        cand_max_len = len(encoded_prompts[order[cand_end - 1]])
+        cur_bs = min(bs, 8) if cand_max_len > 768 else bs
+        if cand_max_len > 1536:
+            cur_bs = min(cur_bs, 6)
+        batch_idxs = order[cursor : cursor + cur_bs]
         batch_rows = [rows[idx] for idx in batch_idxs]
-        batch_prompts = [prompts[idx] for idx in batch_idxs]
-        enc = tok(
-            batch_prompts,
-            return_tensors="pt",
-            padding=True,
-            truncation=True,
-            max_length=max_seq,
-        ).to(model.device)
-        prompt_len = enc["input_ids"].shape[1]
+        batch_ids = [encoded_prompts[idx] for idx in batch_idxs]
+        prompt_len = max(len(x) for x in batch_ids)
+
+        # Left-pad pre-encoded IDs (tail markers always intact).
+        padded_input = [[pad_id] * (prompt_len - len(x)) + x for x in batch_ids]
+        padded_mask = [[0] * (prompt_len - len(x)) + [1] * len(x) for x in batch_ids]
+        input_ids = torch.tensor(padded_input, dtype=torch.long, device=model.device)
+        attention_mask = torch.tensor(padded_mask, dtype=torch.long, device=model.device)
 
         b_t0 = time.perf_counter()
         with torch.no_grad():
             out = model.generate(
-                **enc,
+                input_ids=input_ids,
+                attention_mask=attention_mask,
                 max_new_tokens=max_new_tokens,
                 do_sample=False,
-                pad_token_id=tok.pad_token_id,
+                pad_token_id=pad_id,
                 eos_token_id=eos_ids if eos_ids else tok.eos_token_id,
             )
         b_ms = (time.perf_counter() - b_t0) * 1000.0
         per_item_ms = b_ms / len(batch_rows)
 
         gen_tokens = out[:, prompt_len:]
-        pad_id = int(tok.pad_token_id)
         for idx, row, tok_ids in zip(batch_idxs, batch_rows, gen_tokens):
             raw_text = tok.decode(tok_ids, skip_special_tokens=False)
             n_out = int((tok_ids != pad_id).sum().item())
@@ -389,15 +447,19 @@ def generate_predictions(
                 "latency_ms": round(per_item_ms, 2),
                 "output_tokens": n_out,
             }
-        if i == 0 or (i // bs) % 5 == 0 or i + bs >= total:
+        cursor += len(batch_idxs)
+        batch_num += 1
+        if batch_num == 1 or batch_num % 5 == 0 or cursor >= total:
             elapsed = time.perf_counter() - t_start
             print(
-                f"  generated {min(i + bs, total)}/{total} "
-                f"(batch={b_ms / 1000.0:.2f}s, seq={prompt_len}, elapsed={elapsed:.1f}s)"
+                f"  generated {cursor}/{total} "
+                f"(bs={cur_bs}, batch={b_ms / 1000.0:.2f}s, seq={prompt_len}, elapsed={elapsed:.1f}s)"
             )
-            if i == 0:
-                print(f"  sample[0] out={preds_by_idx[batch_idxs[0]]['output_tokens']} toks: "
-                      f"{preds_by_idx[batch_idxs[0]]['raw_output'][:200]!r}")
+            if batch_num == 1:
+                print(
+                    f"  sample[0] out={preds_by_idx[batch_idxs[0]]['output_tokens']} toks: "
+                    f"{preds_by_idx[batch_idxs[0]]['raw_output'][:200]!r}"
+                )
 
     preds = [preds_by_idx[idx] for idx in range(total)]
 

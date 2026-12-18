@@ -134,17 +134,23 @@ def run_training(
     run_name: str = "main",
     config_rel: str = "configs/train.yaml",
     max_steps: int | None = None,
+    train_rel: str = "data/processed/train.jsonl",
+    val_rel: str = "data/processed/val.jsonl",
+    init_adapter_dir: str | None = None,
+    learning_rate: float | None = None,
 ) -> dict[str, Any]:
     """Run QLoRA SFT and persist best val-selected LoRA adapter to the Modal Volume."""
     from vuln_triage.train import train
 
     summary = train(
         Path("/app") / config_rel,
-        train_jsonl=Path("/app/data/processed/train.jsonl"),
-        val_jsonl=Path("/app/data/processed/val.jsonl"),
+        train_jsonl=Path("/app") / train_rel,
+        val_jsonl=Path("/app") / val_rel,
         output_dir=Path(f"{CACHE_DIR}/outputs/{run_name}"),
         max_steps=max_steps,
         smoke_test=False,
+        init_adapter_dir=Path(init_adapter_dir) if init_adapter_dir else None,
+        learning_rate_override=learning_rate,
     )
     cache_vol.commit()
     return summary
@@ -163,6 +169,7 @@ def eval_model(
     limit: int | None = None,
     batch_size: int | None = None,
     prefill_content_text: bool = False,
+    tasks_filter: list[str] | None = None,
 ) -> dict[str, str]:
     """Run deterministic greedy inference + eval harness and return JSON/JSONL payloads."""
     from vuln_triage.eval import evaluate_predictions, load_jsonl
@@ -183,11 +190,17 @@ def eval_model(
         limit=limit,
         batch_size=batch_size,
         prefill_content_text=prefill_content_text,
+        tasks_filter=tasks_filter,
     )
     eval_gold_path = gold_path
-    if limit is not None:
+    if limit is not None or tasks_filter:
         subset_path = out_dir / f"gold_{run_name}_{split}.jsonl"
-        subset_rows = load_jsonl(gold_path)[:limit]
+        subset_rows = load_jsonl(gold_path)
+        if tasks_filter:
+            allowed = set(tasks_filter)
+            subset_rows = [r for r in subset_rows if r["task"] in allowed]
+        if limit is not None:
+            subset_rows = subset_rows[:limit]
         with subset_path.open("w", encoding="utf-8") as f:
             for r in subset_rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -221,6 +234,11 @@ def main(
     limit: int = 0,
     batch_size: int = 0,
     prefill_content_text: bool = False,
+    tasks: str = "",
+    train_rel: str = "data/processed/train.jsonl",
+    val_rel: str = "data/processed/val.jsonl",
+    init_adapter_dir: str = "",
+    learning_rate: float = 0.0,
 ) -> None:
     reports_dir = REPO_ROOT / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
@@ -237,12 +255,17 @@ def main(
             run_name=run_name,
             config_rel=config_rel,
             max_steps=max_steps if max_steps > 0 else None,
+            train_rel=train_rel,
+            val_rel=val_rel,
+            init_adapter_dir=init_adapter_dir or None,
+            learning_rate=learning_rate if learning_rate > 0 else None,
         )
         out = reports_dir / f"train_summary_{run_name}.json"
         out.write_text(json.dumps(res, indent=2), encoding="utf-8")
         print(json.dumps({k: v for k, v in res.items() if k != "log_history"}, indent=2))
         print(f"Saved {out}")
     elif mode == "eval":
+        tasks_list = [t.strip() for t in tasks.split(",") if t.strip()] or None
         res = eval_model.remote(
             run_name=run_name,
             split=split,
@@ -250,6 +273,7 @@ def main(
             limit=limit if limit > 0 else None,
             batch_size=batch_size if batch_size > 0 else None,
             prefill_content_text=prefill_content_text,
+            tasks_filter=tasks_list,
         )
         (reports_dir / f"preds_{run_name}_{split}.jsonl").write_text(
             res["preds_jsonl"], encoding="utf-8"
