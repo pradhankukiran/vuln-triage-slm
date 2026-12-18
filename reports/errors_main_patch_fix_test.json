@@ -1,0 +1,556 @@
+{
+  "patch_diff_only": [
+    {
+      "example_id": "te-pdiff-CVE-2026-15195",
+      "vuln_id": "CVE-2026-15195",
+      "fields": [
+        "cwe"
+      ],
+      "gold": {
+        "cwe_ids": [
+          "CWE-94",
+          "CWE-1321"
+        ]
+      },
+      "pred": {
+        "cwe_ids": [
+          "CWE-1321"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"cwe_ids\":[\"CWE-1321\"]}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 5.3,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 2474
+      }
+    },
+    {
+      "example_id": "te-pdiff-CVE-2026-39903",
+      "vuln_id": "CVE-2026-39903",
+      "fields": [
+        "cwe"
+      ],
+      "gold": {
+        "cwe_ids": [
+          "CWE-863"
+        ]
+      },
+      "pred": {
+        "cwe_ids": [
+          "CWE-918"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"cwe_ids\":[\"CWE-918\"]}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 7.1,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 2279
+      }
+    },
+    {
+      "example_id": "te-pdiff-CVE-2026-48710",
+      "vuln_id": "CVE-2026-48710",
+      "fields": [
+        "cwe"
+      ],
+      "gold": {
+        "cwe_ids": [
+          "CWE-444"
+        ]
+      },
+      "pred": {
+        "cwe_ids": [
+          "CWE-436"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"cwe_ids\":[\"CWE-436\"]}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "3.1",
+        "cvss_score": 6.5,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 2624
+      }
+    },
+    {
+      "example_id": "te-pdiff-CVE-2026-50188",
+      "vuln_id": "CVE-2026-50188",
+      "fields": [
+        "cwe"
+      ],
+      "gold": {
+        "cwe_ids": [
+          "CWE-93",
+          "CWE-113"
+        ]
+      },
+      "pred": {
+        "cwe_ids": [
+          "CWE-74"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"cwe_ids\":[\"CWE-74\"]}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 6.9,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 1189
+      }
+    },
+    {
+      "example_id": "te-pdiff-CVE-2026-53653",
+      "vuln_id": "CVE-2026-53653",
+      "fields": [
+        "cwe"
+      ],
+      "gold": {
+        "cwe_ids": [
+          "CWE-770"
+        ]
+      },
+      "pred": {
+        "cwe_ids": [
+          "CWE-400"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"cwe_ids\":[\"CWE-400\"]}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 8.7,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 4489
+      }
+    },
+    {
+      "example_id": "te-pdiff-CVE-2026-54003",
+      "vuln_id": "CVE-2026-54003",
+      "fields": [
+        "cwe"
+      ],
+      "gold": {
+        "cwe_ids": [
+          "CWE-454"
+        ]
+      },
+      "pred": {
+        "cwe_ids": [
+          "CWE-290"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"cwe_ids\":[\"CWE-290\"]}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 9.1,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 1207
+      }
+    },
+    {
+      "example_id": "te-pdiff-CVE-2026-54590",
+      "vuln_id": "CVE-2026-54590",
+      "fields": [
+        "cwe"
+      ],
+      "gold": {
+        "cwe_ids": [
+          "CWE-22",
+          "CWE-639"
+        ]
+      },
+      "pred": {
+        "cwe_ids": [
+          "CWE-22"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"cwe_ids\":[\"CWE-22\"]}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "3.1",
+        "cvss_score": 5.9,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 2791
+      }
+    },
+    {
+      "example_id": "te-pdiff-CVE-2026-54783",
+      "vuln_id": "CVE-2026-54783",
+      "fields": [
+        "cwe"
+      ],
+      "gold": {
+        "cwe_ids": [
+          "CWE-294",
+          "CWE-345",
+          "CWE-347"
+        ]
+      },
+      "pred": {
+        "cwe_ids": [
+          "CWE-347"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"cwe_ids\":[\"CWE-347\"]}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "3.1",
+        "cvss_score": 7.4,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 4448
+      }
+    },
+    {
+      "example_id": "te-pdiff-CVE-2026-55460",
+      "vuln_id": "CVE-2026-55460",
+      "fields": [
+        "cwe"
+      ],
+      "gold": {
+        "cwe_ids": [
+          "CWE-863"
+        ]
+      },
+      "pred": {
+        "cwe_ids": [
+          "CWE-862"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"cwe_ids\":[\"CWE-862\"]}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "3.1",
+        "cvss_score": 7.1,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 1967
+      }
+    },
+    {
+      "example_id": "te-pdiff-CVE-2026-55881",
+      "vuln_id": "CVE-2026-55881",
+      "fields": [
+        "cwe"
+      ],
+      "gold": {
+        "cwe_ids": [
+          "CWE-639"
+        ]
+      },
+      "pred": {
+        "cwe_ids": [
+          "CWE-862"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"cwe_ids\":[\"CWE-862\"]}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 7.1,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 884
+      }
+    }
+  ],
+  "patch_full": [
+    {
+      "example_id": "te-pfull-CVE-2023-30186",
+      "vuln_id": "CVE-2023-30186",
+      "fields": [
+        "severity"
+      ],
+      "gold": {
+        "severity": "Critical"
+      },
+      "pred": {
+        "severity": "High"
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"High\"}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "3.1",
+        "cvss_score": 9.8,
+        "cwe_difficulty": "easy",
+        "cwe_source": null,
+        "diff_chars": 4464
+      }
+    },
+    {
+      "example_id": "te-pfull-CVE-2025-5276",
+      "vuln_id": "CVE-2025-5276",
+      "fields": [
+        "severity",
+        "cwe"
+      ],
+      "gold": {
+        "severity": "High",
+        "cwe_ids": [
+          "CWE-918"
+        ]
+      },
+      "pred": {
+        "severity": "Medium",
+        "cwe_ids": [
+          "CWE-918"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\",\"cwe_ids\":[\"CWE-918\"]}<|end_message|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 8.2,
+        "cwe_difficulty": "easy",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 4487
+      }
+    },
+    {
+      "example_id": "te-pfull-CVE-2026-15195",
+      "vuln_id": "CVE-2026-15195",
+      "fields": [
+        "severity",
+        "cwe"
+      ],
+      "gold": {
+        "severity": "Medium",
+        "cwe_ids": [
+          "CWE-94",
+          "CWE-1321"
+        ]
+      },
+      "pred": {
+        "severity": "Medium",
+        "cwe_ids": [
+          "CWE-1321"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\",\"cwe_ids\":[\"CWE-1321\"]}<|end_message|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 5.3,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 2474
+      }
+    },
+    {
+      "example_id": "te-pfull-CVE-2026-39903",
+      "vuln_id": "CVE-2026-39903",
+      "fields": [
+        "severity",
+        "cwe"
+      ],
+      "gold": {
+        "severity": "High",
+        "cwe_ids": [
+          "CWE-863"
+        ]
+      },
+      "pred": {
+        "severity": "Medium",
+        "cwe_ids": [
+          "CWE-697"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\",\"cwe_ids\":[\"CWE-697\"]}<|end_message|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 7.1,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 2279
+      }
+    },
+    {
+      "example_id": "te-pfull-CVE-2026-47199",
+      "vuln_id": "CVE-2026-47199",
+      "fields": [
+        "severity",
+        "cwe"
+      ],
+      "gold": {
+        "severity": "Low",
+        "cwe_ids": [
+          "CWE-89"
+        ]
+      },
+      "pred": {
+        "severity": "Medium",
+        "cwe_ids": [
+          "CWE-89"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\",\"cwe_ids\":[\"CWE-89\"]}<|end_message|><|endoftext|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 2.3,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 2239
+      }
+    },
+    {
+      "example_id": "te-pfull-CVE-2026-48710",
+      "vuln_id": "CVE-2026-48710",
+      "fields": [
+        "severity",
+        "cwe"
+      ],
+      "gold": {
+        "severity": "Medium",
+        "cwe_ids": [
+          "CWE-444"
+        ]
+      },
+      "pred": {
+        "severity": "Medium",
+        "cwe_ids": [
+          "CWE-436"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\",\"cwe_ids\":[\"CWE-436\"]}<|end_message|>",
+      "meta": {
+        "cvss_version": "3.1",
+        "cvss_score": 6.5,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 2624
+      }
+    },
+    {
+      "example_id": "te-pfull-CVE-2026-49229",
+      "vuln_id": "CVE-2026-49229",
+      "fields": [
+        "severity",
+        "cwe"
+      ],
+      "gold": {
+        "severity": "High",
+        "cwe_ids": [
+          "CWE-613"
+        ]
+      },
+      "pred": {
+        "severity": "Medium",
+        "cwe_ids": [
+          "CWE-613"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\",\"cwe_ids\":[\"CWE-613\"]}<|end_message|>",
+      "meta": {
+        "cvss_version": "3.1",
+        "cvss_score": 8.3,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 4496
+      }
+    },
+    {
+      "example_id": "te-pfull-CVE-2026-50188",
+      "vuln_id": "CVE-2026-50188",
+      "fields": [
+        "severity",
+        "cwe"
+      ],
+      "gold": {
+        "severity": "Medium",
+        "cwe_ids": [
+          "CWE-93",
+          "CWE-113"
+        ]
+      },
+      "pred": {
+        "severity": "Medium",
+        "cwe_ids": [
+          "CWE-74"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\",\"cwe_ids\":[\"CWE-74\"]}<|end_message|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 6.9,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 1189
+      }
+    },
+    {
+      "example_id": "te-pfull-CVE-2026-53653",
+      "vuln_id": "CVE-2026-53653",
+      "fields": [
+        "severity",
+        "cwe"
+      ],
+      "gold": {
+        "severity": "High",
+        "cwe_ids": [
+          "CWE-770"
+        ]
+      },
+      "pred": {
+        "severity": "High",
+        "cwe_ids": [
+          "CWE-400"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"High\",\"cwe_ids\":[\"CWE-400\"]}<|end_message|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 8.7,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 4489
+      }
+    },
+    {
+      "example_id": "te-pfull-CVE-2026-54003",
+      "vuln_id": "CVE-2026-54003",
+      "fields": [
+        "severity",
+        "cwe"
+      ],
+      "gold": {
+        "severity": "Critical",
+        "cwe_ids": [
+          "CWE-454"
+        ]
+      },
+      "pred": {
+        "severity": "High",
+        "cwe_ids": [
+          "CWE-290"
+        ]
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"High\",\"cwe_ids\":[\"CWE-290\"]}<|end_message|>",
+      "meta": {
+        "cvss_version": "4.0",
+        "cvss_score": 9.1,
+        "cwe_difficulty": "hard",
+        "cwe_source": "cwe_patch",
+        "diff_chars": 1207
+      }
+    }
+  ]
+}
