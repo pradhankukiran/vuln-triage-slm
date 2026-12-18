@@ -1,0 +1,70 @@
+seed: 42
+
+sources:
+  scores:
+    repo_id: CIRCL/vulnerability-scores
+    train_files:
+      - data/train-00000-of-00002.parquet
+      - data/train-00001-of-00002.parquet
+    val_file: data/validation-00000-of-00001.parquet
+    test_file: data/test-00000-of-00001.parquet
+  cwe_consensus:
+    repo_id: exploitintel/cve-cwe-consensus
+    train_file: data/train-00000-of-00001.parquet
+    val_file: data/validation-00000-of-00001.parquet
+    test_file: data/test-00000-of-00001.parquet
+  attack_techniques:
+    repo_id: CIRCL/vulnerability-attack-techniques
+    train_file: data/train-00000-of-00001.parquet
+    test_file: data/test-00000-of-00001.parquet
+  cwe_patch:
+    repo_id: CIRCL/vulnerability-cwe-patch
+    train_file: data/train-00000-of-00001.parquet
+    test_file: data/test-00000-of-00001.parquet
+
+split_policy:
+  anchor_dataset: scores
+  drop_unmatched_cwe_rows: true
+  assert_zero_id_leakage: true
+  assert_zero_alias_leakage: true
+  assert_zero_norm_desc_leakage: true
+
+cvss:
+  priority_order:
+    - cvss_v4_0
+    - cvss_v3_1
+    - cvss_v3_0
+    - cvss_v2_0
+  prefer_modern_in_train: true # prioritize v3.1 / v4.0 when sampling train
+
+diff:
+  max_chars: 4500
+  max_files: 6
+  strip_mailbox_headers: true
+  include_diff_only_eval: true # test code-diff signal without commit-message keyword leakage
+
+sampling:
+  train:
+    severity_per_tier: 1500 # 6,000 balanced across Low / Medium / High / Critical
+    cwe_target: 7000 # stratified; favor hard/inferred rows
+    attack_upsample: 2 # keep 100% of gold train rows (~1,002 * 2)
+    include_all_patch_train: true # keep all master-split train patch rows
+  val:
+    severity_natural: 1000
+    cwe_stratified: 1000
+    include_all_attack: true # all 103 rows
+    include_all_patch: true # all 163 rows
+  test:
+    severity_natural: 1000
+    cwe_stratified: 1000
+    include_all_attack: true # all 102 rows
+    include_all_patch: true # all 191 rows
+
+eval:
+  bootstrap_resamples: 1000
+  ci_level: 0.95
+
+output:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  audit_report: reports/data_audit.json

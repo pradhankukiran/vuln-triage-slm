@@ -1,0 +1,59 @@
+seed: 42
+
+model:
+  base_repo_id: thinkingmachines/Inkling-2-Mini
+  qlora_repo_id: unsloth/Inkling-2-Mini-unsloth-bnb-4bit
+  load_in_4bit: true
+  max_seq_length: 2048
+  reasoning_effort: none # renders "Thinking effort level: 0" per official chat_template.jinja
+
+chat_template:
+  instruction_part: "<|message_user|>"
+  response_part: "<|message_model|>"
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.0
+  bias: none
+  finetune_vision_layers: false
+  finetune_language_layers: true
+  finetune_attention_modules: true
+  finetune_mlp_modules: true
+
+training:
+  completion_only_loss: true
+  num_train_epochs: 1
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8 # effective batch = 16
+  learning_rate: 1.0e-4
+  lr_scheduler_type: cosine
+  warmup_steps: 0.05 # float ratio in transformers v5 (warmup_ratio was removed)
+  weight_decay: 0.01
+  bf16: true
+  use_gradient_checkpointing: unsloth
+  logging_steps: 10
+  eval_strategy: steps
+  eval_steps: 200
+  val_loss_subset_size: 512 # fast stratified val monitoring; full val/test evaluated separately
+  save_strategy: steps
+  save_steps: 200
+  save_total_limit: 3
+  load_best_model_at_end: true
+  metric_for_best_model: eval_loss # checkpoint selection strictly on val, NEVER test
+  greater_is_better: false
+  output_dir: outputs/inkling2-mini-vuln-triage
+
+inference:
+  max_new_tokens: 128
+  batch_size: 8
+
+modal:
+  app_name: vuln-triage-slm
+  gpu: L40S # 48 GB ($1.99/hr) - comfortable headroom vs tight 24 GB L4
+  gpu_hourly_usd: 1.99
+  timeout_seconds: 7200
+  volume_name: vuln-triage-cache
+  cache_dir: /cache
+  smoke_test_steps: 15
