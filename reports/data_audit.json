@@ -1,0 +1,241 @@
+{
+  "seed": 42,
+  "dataset_revisions": {
+    "CIRCL/vulnerability-scores": "cached-local",
+    "exploitintel/cve-cwe-consensus": "cached-local",
+    "CIRCL/vulnerability-attack-techniques": "cached-local",
+    "CIRCL/vulnerability-cwe-patch": "cached-local"
+  },
+  "scores_internal_audit": {
+    "upstream_counts": {
+      "train": 723611,
+      "val": 90018,
+      "test": 89664
+    },
+    "excluded_multi_cve_csaf_rows": 40878,
+    "shared_ids_across_splits_non_csaf": 0,
+    "shared_aliases_across_splits_all_sources": 18295,
+    "shared_aliases_across_splits_non_csaf": 0,
+    "shared_norm_descs_across_splits_non_csaf": 0
+  },
+  "upstream_counts": {
+    "scores": {
+      "train": 723611,
+      "val": 90018,
+      "test": 89664
+    },
+    "cwe_consensus": {
+      "train": 50074,
+      "val": 11052,
+      "test": 10514
+    },
+    "attack_techniques": {
+      "train": 1086,
+      "test": 121
+    },
+    "cwe_patch": {
+      "train": 1568,
+      "test": 175
+    }
+  },
+  "upstream_cross_split_leakage_before_fix": {
+    "cwe_consensus": {
+      "test": {
+        "train": 8371,
+        "val": 1047,
+        "test": 1059,
+        "MISSING": 37
+      },
+      "train": {
+        "train": 39812,
+        "val": 5096,
+        "test": 5013,
+        "MISSING": 153
+      },
+      "val": {
+        "train": 8746,
+        "val": 1146,
+        "test": 1122,
+        "MISSING": 38
+      }
+    },
+    "attack_techniques": {
+      "test": {
+        "train": 102,
+        "val": 8,
+        "test": 11
+      },
+      "train": {
+        "train": 900,
+        "test": 91,
+        "val": 95
+      }
+    },
+    "cwe_patch": {
+      "test": {
+        "train": 150,
+        "test": 17,
+        "val": 8
+      },
+      "train": {
+        "train": 1239,
+        "test": 174,
+        "val": 155
+      }
+    }
+  },
+  "cwe_cleaning": {
+    "dropped_empty_labels": 0,
+    "dropped_unmatched_to_scores": 228,
+    "dropped_exact_duplicates": 2436,
+    "conflict_audit_by_master_split": {
+      "train": {
+        "deduped_rows": 55051,
+        "unique_norm_descs": 54846,
+        "conflict_groups": 134,
+        "conflict_rows": 339,
+        "theoretical_em_ceiling": 0.9963
+      },
+      "val": {
+        "deduped_rows": 6975,
+        "unique_norm_descs": 6928,
+        "conflict_groups": 22,
+        "conflict_rows": 69,
+        "theoretical_em_ceiling": 0.9933
+      },
+      "test": {
+        "deduped_rows": 6950,
+        "unique_norm_descs": 6923,
+        "conflict_groups": 14,
+        "conflict_rows": 41,
+        "theoretical_em_ceiling": 0.9961
+      }
+    }
+  },
+  "attack_vocab": {
+    "train_unique_parents": 116,
+    "val_unique_parents": 52,
+    "test_unique_parents": 61,
+    "test_parents_unseen_in_train": [
+      "T1484",
+      "T1571"
+    ]
+  },
+  "patch_diff_cleaned_chars": {
+    "min": 301,
+    "p50": 4321,
+    "p75": 4471,
+    "p90": 4488,
+    "p95": 4494,
+    "max": 4500
+  },
+  "post_export_leakage_check": {
+    "shared_vuln_ids_across_splits": 0,
+    "shared_aliases_across_splits": 0,
+    "shared_id_or_alias_entities_across_splits": 0,
+    "shared_norm_descs_across_splits": 0,
+    "sample_id_leaks": [],
+    "sample_alias_leaks": [],
+    "sample_entity_leaks": [],
+    "sample_desc_leaks": []
+  },
+  "exported_splits": {
+    "train": {
+      "total_examples": 17019,
+      "by_task": {
+        "attack": 1749,
+        "cwe": 5000,
+        "joint_all": 255,
+        "joint_sev_cwe": 2000,
+        "patch_diff_only": 664,
+        "patch_full": 1351,
+        "severity": 6000
+      },
+      "severity_distribution": {
+        "Critical": 1899,
+        "High": 2935,
+        "Low": 1718,
+        "Medium": 3051
+      },
+      "cvss_versions": {
+        "2.0": 169,
+        "3.0": 1401,
+        "3.1": 12099,
+        "4.0": 3344
+      },
+      "cwe_difficulty": {
+        "easy": 63,
+        "hard": 6937
+      },
+      "cwe_vuldb_boilerplate": 90,
+      "patch_diff_only_cwe_source": {
+        "consensus": 171,
+        "cwe_patch": 493
+      }
+    },
+    "val": {
+      "total_examples": 2646,
+      "by_task": {
+        "attack": 103,
+        "cwe": 1001,
+        "joint_sev_cwe": 300,
+        "patch_diff_only": 86,
+        "patch_full": 156,
+        "severity": 1000
+      },
+      "severity_distribution": {
+        "Critical": 170,
+        "High": 562,
+        "Low": 76,
+        "Medium": 648
+      },
+      "cvss_versions": {
+        "2.0": 153,
+        "3.0": 305,
+        "3.1": 1675,
+        "4.0": 513
+      },
+      "cwe_difficulty": {
+        "easy": 185,
+        "hard": 1116
+      },
+      "cwe_vuldb_boilerplate": 20,
+      "patch_diff_only_cwe_source": {
+        "consensus": 17,
+        "cwe_patch": 69
+      }
+    },
+    "test": {
+      "total_examples": 2686,
+      "by_task": {
+        "attack": 102,
+        "cwe": 1005,
+        "joint_sev_cwe": 300,
+        "patch_diff_only": 92,
+        "patch_full": 187,
+        "severity": 1000
+      },
+      "severity_distribution": {
+        "Critical": 177,
+        "High": 584,
+        "Low": 71,
+        "Medium": 655
+      },
+      "cvss_versions": {
+        "2.0": 156,
+        "3.0": 279,
+        "3.1": 1775,
+        "4.0": 476
+      },
+      "cwe_difficulty": {
+        "easy": 179,
+        "hard": 1126
+      },
+      "cwe_vuldb_boilerplate": 19,
+      "patch_diff_only_cwe_source": {
+        "consensus": 17,
+        "cwe_patch": 75
+      }
+    }
+  }
+}
