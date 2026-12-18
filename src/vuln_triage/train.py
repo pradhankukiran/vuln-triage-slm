@@ -303,6 +303,7 @@ def generate_predictions(
     adapter_dir: Path | None = None,
     limit: int | None = None,
     batch_size: int | None = None,
+    prefill_content_text: bool = False,
 ) -> list[dict[str, Any]]:
     """Run deterministic greedy inference on a JSONL split using stock model or LoRA adapter."""
     import torch
@@ -331,6 +332,7 @@ def generate_predictions(
         tid = tok.convert_tokens_to_ids(stop_tok)
         if tid is not None and tid != tok.unk_token_id and int(tid) not in eos_ids:
             eos_ids.append(int(tid))
+    print(f"Stop eos_ids={eos_ids}, pad_token_id={tok.pad_token_id}, prefill={prefill_content_text}")
 
     prompts = [
         render_chat(
@@ -339,6 +341,7 @@ def generate_predictions(
             add_generation_prompt=True,
             reasoning_effort=reasoning_effort,
         )
+        + ("<|content_text|>" if prefill_content_text else "")
         for r in rows
     ]
 
@@ -386,9 +389,15 @@ def generate_predictions(
                 "latency_ms": round(per_item_ms, 2),
                 "output_tokens": n_out,
             }
-        if (i // bs) % 10 == 0 or i + bs >= total:
+        if i == 0 or (i // bs) % 5 == 0 or i + bs >= total:
             elapsed = time.perf_counter() - t_start
-            print(f"  generated {min(i + bs, total)}/{total} ({elapsed:.1f}s)")
+            print(
+                f"  generated {min(i + bs, total)}/{total} "
+                f"(batch={b_ms / 1000.0:.2f}s, seq={prompt_len}, elapsed={elapsed:.1f}s)"
+            )
+            if i == 0:
+                print(f"  sample[0] out={preds_by_idx[batch_idxs[0]]['output_tokens']} toks: "
+                      f"{preds_by_idx[batch_idxs[0]]['raw_output'][:200]!r}")
 
     preds = [preds_by_idx[idx] for idx in range(total)]
 

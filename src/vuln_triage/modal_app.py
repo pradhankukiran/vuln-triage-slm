@@ -162,9 +162,10 @@ def eval_model(
     adapter_dir: str | None = None,
     limit: int | None = None,
     batch_size: int | None = None,
+    prefill_content_text: bool = False,
 ) -> dict[str, str]:
     """Run deterministic greedy inference + eval harness and return JSON/JSONL payloads."""
-    from vuln_triage.eval import evaluate_predictions
+    from vuln_triage.eval import evaluate_predictions, load_jsonl
     from vuln_triage.train import generate_predictions
 
     gold_path = Path(f"/app/data/processed/{split}.jsonl")
@@ -181,9 +182,18 @@ def eval_model(
         adapter_dir=Path(adapter_dir) if adapter_dir else None,
         limit=limit,
         batch_size=batch_size,
+        prefill_content_text=prefill_content_text,
     )
+    eval_gold_path = gold_path
+    if limit is not None:
+        subset_path = out_dir / f"gold_{run_name}_{split}.jsonl"
+        subset_rows = load_jsonl(gold_path)[:limit]
+        with subset_path.open("w", encoding="utf-8") as f:
+            for r in subset_rows:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        eval_gold_path = subset_path
     evaluate_predictions(
-        gold_path,
+        eval_gold_path,
         preds_path,
         metrics_path,
         train_path=Path("/app/data/processed/train.jsonl"),
@@ -210,6 +220,7 @@ def main(
     max_steps: int = 0,
     limit: int = 0,
     batch_size: int = 0,
+    prefill_content_text: bool = False,
 ) -> None:
     reports_dir = REPO_ROOT / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
@@ -238,6 +249,7 @@ def main(
             adapter_dir=adapter_dir or None,
             limit=limit if limit > 0 else None,
             batch_size=batch_size if batch_size > 0 else None,
+            prefill_content_text=prefill_content_text,
         )
         (reports_dir / f"preds_{run_name}_{split}.jsonl").write_text(
             res["preds_jsonl"], encoding="utf-8"

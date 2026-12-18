@@ -30,7 +30,7 @@ SEVERITY_TO_ORD = {tier: idx for idx, tier in enumerate(SEVERITY_TIERS)}
 
 _THINK_BLOCK_RE = re.compile(r"<\|content_thinking\|>.*?(?:<\|end_message\|>|$)", re.DOTALL)
 _SPECIAL_TAG_RE = re.compile(
-    r"<\|(?:content_text|end_message|content_model_end_sampling|message_model)\|>"
+    r"<\|(?:content_text|end_message|content_model_end_sampling|message_model|endoftext)\|>"
 )
 _FENCE_RE = re.compile(r"^```(?:json)?\s*\n?(.*?)\n?```$", re.DOTALL | re.IGNORECASE)
 
@@ -46,8 +46,11 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def clean_generation(text: str, *, strip_fences: bool = False) -> str:
-    """Strip Inkling-2-Mini special markers and any leaked thinking block."""
+    """Strip Inkling-2-Mini special markers, padding tokens, and any leaked thinking block."""
     cleaned = _THINK_BLOCK_RE.sub("", text or "")
+    for stop in ("<|end_message|>", "<|content_model_end_sampling|>", "<|endoftext|>"):
+        if stop in cleaned:
+            cleaned = cleaned.split(stop, 1)[0]
     cleaned = _SPECIAL_TAG_RE.sub("", cleaned).strip()
     if strip_fences:
         match = _FENCE_RE.match(cleaned)

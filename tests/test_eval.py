@@ -16,6 +16,9 @@ def test_clean_generation_strips_thinking_tags_and_optional_fences() -> None:
     assert clean_generation(fenced, strip_fences=False).startswith("```")
     assert clean_generation(fenced, strip_fences=True) == '{"severity":"High"}'
 
+    padded = '["T1190"]<|end_message|><|endoftext|><|endoftext|>'
+    assert clean_generation(padded) == '["T1190"]'
+
 
 def test_evaluate_rows_scores_all_tasks_and_slices() -> None:
     gold = [
