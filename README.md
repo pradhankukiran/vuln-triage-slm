@@ -13,6 +13,7 @@
 [![Pydantic](https://img.shields.io/badge/Schema-Pydantic%20v2-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 [![DuckDB](https://img.shields.io/badge/Data%20Engine-DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
 [![Tests](https://img.shields.io/badge/Tests-11%20Passed%20(pytest)-0A9EDC?logo=pytest&logoColor=white)](tests/)
+[![Modal Spend](https://img.shields.io/badge/Total%20GPU%20Spend-%2410.47-16A34A)](reports/train_summary_main.json)
 [![Ruff](https://img.shields.io/badge/Lint-Ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
 [![uv](https://img.shields.io/badge/Package%20Manager-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 [![Model License](https://img.shields.io/badge/Model%20License-Apache--2.0-blue)](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
@@ -110,17 +111,32 @@ Verified directly against `unsloth/Inkling-2-Mini-unsloth-bnb-4bit`'s model card
 
 ---
 
-## Evaluation Plan & Reference Baselines
+## Results (Locked Zero-Leakage Test Set, `n = 2,686`)
 
-Published single-task Hugging Face models serve as **reference context** (note: upstream splits differ from this repo's unified leak-free master split, so stock vs. fine-tuned `Inkling-2-Mini` on the exact same locked test set is the primary apples-to-apples comparison):
+Total Modal compute spend across debugging, weight caching, smoke test, baseline eval, **3h 40m QLoRA training** (`1,047` steps, `peak_vram_gb=37.59`, `eval_loss: 0.1512 → 0.1311`), and full test eval: **`$10.47`**.
 
-| Task | Metric Focus | Published HF Reference | Stock `Inkling-2-Mini` | Fine-Tuned `Inkling-2-Mini` |
-| :--- | :--- | :--- | :---: | :---: |
-| **Severity** | Accuracy / Macro-F1 / Ordinal MAE | `CIRCL/vulnerability-severity-classification-roberta-base`: `0.742` acc / `0.652` macro-F1 | *Pending* | *Pending* |
-| **CWE (View-1003)** | EM / Micro-F1 / Macro-F1 (`Easy` vs. `Hard`) | `exploitintel/cve-cwe-qwen3-8b`: `0.676` EM / `0.702` micro-F1 / `0.511` macro-F1 | *Pending* | *Pending* |
-| **ATT&CK (parent `Txxxx`)** | Micro-F1 / Macro-F1 / Sample Recall + 95% CI | `CIRCL/vulnerability-attack-technique-classification-roberta-base`: `0.673` R@5 / `0.410` micro-F1 / `0.177` macro-F1 | *Pending* | *Pending* |
-| **Joint (`severity` + `cwe`)** | All-keys EM + paired delta vs. single-task | — | *Pending* | *Pending* |
-| **Patch (`diff_only` vs. `full`)** | Paired CWE delta (*Semantic Trap* probe) | — | *Pending* | *Pending* |
+*Note: Stock `Inkling-2-Mini` emits `<|content_thinking|>` even with `Thinking effort level: 0`, so its baseline used `--prefill-content-text` (direct JSON) and also reports **content-only** scores (wrapping bare arrays like `["CWE-732"]`) for an honest comparison. Our fine-tuned model ran with **`prefill=False`** (native direct JSON).*
+
+| Task (`n`) | Metric | Stock (Strict) | Stock (Content-Only) | **Fine-Tuned `main`** | Published HF Reference* |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| **Overall Format** (`2,686`) | Raw schema pass | 57.6% *(prefill)* | — | **`98.3%`** *(no prefill)* | `100%` on `attack`/`cwe`/`joint_sev_cwe` |
+| **`severity`** (`1,000`) | Acc / **Macro-F1** | 0.527 / 0.339 | *(same)* | **0.553 / 0.486** | `CIRCL` RoBERTa: `0.742` / `0.652` |
+| **`severity` v3/v4** (`853`) | Accuracy | 0.531 | *(same)* | **`0.589`** *(v4.0: `+19.5 pts`)* | — |
+| **`cwe`** (`1,005`) | **EM / Micro-F1 / Macro-F1** | 0.043 / 0.081 / 0.064 | 0.456 / 0.464 / — | **`0.627 / 0.658 / 0.630`** | `exploitintel` Qwen3-8B: `0.676 / 0.702 / 0.511` |
+| **`cwe` Easy / Hard** (`143`/`862`) | Exact-Match | 0.056 / 0.041 | — | **`0.685 / 0.617`** *(6.8 pt gap)* | Qwen3-8B: `0.841 / 0.605` *(23.6 pt gap)* |
+| **`attack`** (`102`) | **Micro-F1 / Recall / Macro-F1** | 0.008 / 0.005 / 0.001 | 0.251 / 0.175 / — | **`0.394 / 0.416 / 0.103`** *(CI: `[0.336, 0.459]`)* | `CIRCL` RoBERTa: `0.410` F1 / `0.177` macro |
+| **`joint_sev_cwe`** (`300`) | All-EM · Sev · CWE F1 | 0.260 · 0.553 · 0.479 | *(same)* | **`0.420 · 0.633 · 0.669`** | Paired single-task CWE: `0.678` F1 |
+| **`patch_diff_only`** (`92`) | EM / Micro-F1 / Macro-F1 | 0.065 / 0.100 / 0.043 | 0.370 / 0.450 / — | **`0.391 / 0.434 / 0.214`** | *(4 truncation errors)* |
+| **`patch_full`** (`187`) | Sev Acc / CWE F1 | 0.385 / 0.451 | *(same)* | **`0.471 / 0.497`** | Valid-JSON sev (`n=148`): **`0.595`** vs `0.493` |
+
+*\*Published HF references use different upstream splits (`CIRCL/vulnerability-scores` includes CSAF rows; `exploitintel` caps a separate split).*
+
+### Key diagnostics (see [`reports/error_analysis.md`](reports/error_analysis.md))
+
+- **All `43` patch JSON errors (`39` `patch_full`, `4` `patch_diff_only`) were right-truncation bugs:** high-token-density diffs/lockfiles crossed `max_length=2048` and lost the trailing `<|end_message|><|message_model|>` marker (`min=5,393` chars on all 39 failures vs. `p50=4,403` on valid rows).
+- **Zero-overfit training curve ([`reports/train_summary_main.json`](reports/train_summary_main.json)):** `eval_loss` decreased strictly every checkpoint: `0.1512` (200) → `0.1464` (400) → `0.1365` (600) → `0.1339` (800) → `0.1316` (1,000) → **`0.1311`** (1,047).
+- **Minority-class recovery vs. natural prior:** `1,500`-balanced severity lifted `Low` recall (`14.6% → 63.4%`) and `Critical` recall (`3.4% → 61.0%`), driving **`+14.7 pts` macro-F1**; meanwhile `joint_sev_cwe` (natural prior) achieved **`0.633` accuracy / `0.498` macro-F1**.
+- **Latency & footprint:** `p50 = 465.8 ms`, `p95 = 2,612.8 ms` (length-sorted `batch_size=24`, no `causal_conv1d`), mean `18.4` output tokens, **`0.19%` CWE OOV**, **`0.0%` ATT&CK OOV**.
 
 ---
 
@@ -191,7 +207,8 @@ modal run src/vuln_triage/modal_app.py --mode eval --split test \
 - [x] Leak-free 4-dataset pipeline & verified audit report (`reports/data_audit.json`)
 - [x] Deterministic evaluation harness with bootstrap CIs & *Semantic Trap* slices
 - [x] Unsloth QLoRA trainer & Modal `L40S` runner
-- [ ] 15-step Modal smoke test (VRAM & cost check)
-- [ ] Stock `Inkling-2-Mini` baseline evaluation
-- [ ] Fine-tuned training runs, ablations, & error analysis
+- [x] 15-step Modal smoke test (VRAM & cost check)
+- [x] Stock `Inkling-2-Mini` baseline evaluation (`reports/metrics_stock_baseline_test.json`)
+- [x] Full `main` QLoRA training run, test evaluation, & error analysis (`reports/error_analysis.md`)
+- [ ] Optional ablations (natural-prior severity, middle-truncated patch eval, epoch 2)
 - [ ] Publish LoRA adapter & model card to Hugging Face
