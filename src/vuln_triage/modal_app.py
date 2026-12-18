@@ -15,15 +15,44 @@ from pathlib import Path
 from typing import Any
 
 import modal
-import yaml
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-TRAIN_CFG_PATH = REPO_ROOT / "configs" / "train.yaml"
+REPO_ROOT = (
+    Path(__file__).resolve().parents[2]
+    if len(Path(__file__).resolve().parents) > 2
+    else Path("/app")
+)
+TRAIN_CFG_PATH = (
+    Path("/app/configs/train.yaml")
+    if Path("/app/configs/train.yaml").exists()
+    else REPO_ROOT / "configs" / "train.yaml"
+)
 
-with TRAIN_CFG_PATH.open("r", encoding="utf-8") as _f:
-    _CFG: dict[str, Any] = yaml.safe_load(_f)
 
-_MCFG = _CFG["modal"]
+def _load_modal_settings(path: Path) -> tuple[int, dict[str, Any]]:
+    """Read top-level seed and ``modal:`` scalar settings using stdlib only."""
+    seed = 42
+    modal_cfg: dict[str, Any] = {}
+    in_modal = False
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        if not raw[0].isspace():
+            in_modal = line.strip() == "modal:"
+            if line.startswith("seed:"):
+                seed = int(line.split(":", 1)[1].strip())
+            continue
+        if in_modal and ":" in line:
+            k, v = line.strip().split(":", 1)
+            val = v.strip()
+            if val.isdigit():
+                modal_cfg[k] = int(val)
+            else:
+                modal_cfg[k] = val
+    return seed, modal_cfg
+
+
+_SEED, _MCFG = _load_modal_settings(TRAIN_CFG_PATH)
 CACHE_DIR = str(_MCFG["cache_dir"])
 
 app = modal.App(_MCFG["app_name"])
@@ -33,18 +62,28 @@ image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("git", "build-essential")
     .pip_install(
-        "transformers>=5.24",
-        "unsloth",
-        "trl",
-        "peft",
+        "torch<2.16.0,>=2.4.0",
+        "torchvision",
+        "pillow",
+        "datasets>=4.7.0,<5.0.0",
+        "huggingface_hub>=0.34.0",
+        "hf_transfer",
         "bitsandbytes",
-        "datasets",
         "accelerate",
-        "huggingface-hub",
+        "peft",
+        "triton",
+        "transformers==5.24.0",
         "numpy",
         "pyyaml",
         "pydantic",
         "scikit-learn",
+    )
+    .run_commands(
+        "pip install --no-deps trl==1.15.0",
+        "pip install --no-deps --upgrade 'torchao>=0.16.0'",
+        "pip install --no-deps --force-reinstall "
+        "'unsloth_zoo @ git+https://github.com/unslothai/unsloth-zoo' "
+        "'unsloth @ git+https://github.com/unslothai/unsloth'",
     )
     .env(
         {
@@ -53,10 +92,14 @@ image = (
             "TOKENIZERS_PARALLELISM": "false",
         }
     )
-    .add_local_dir(str(REPO_ROOT / "src"), remote_path="/app/src")
-    .add_local_dir(str(REPO_ROOT / "configs"), remote_path="/app/configs")
-    .add_local_dir(str(REPO_ROOT / "data" / "processed"), remote_path="/app/data/processed")
 )
+
+if modal.is_local():
+    image = (
+        image.add_local_dir(str(REPO_ROOT / "src"), remote_path="/app/src")
+        .add_local_dir(str(REPO_ROOT / "configs"), remote_path="/app/configs")
+        .add_local_dir(str(REPO_ROOT / "data" / "processed"), remote_path="/app/data/processed")
+    )
 
 
 @app.function(
@@ -146,7 +189,7 @@ def eval_model(
         train_path=Path("/app/data/processed/train.jsonl"),
         errors_path=errors_path,
         n_resamples=1000,
-        seed=int(_CFG["seed"]),
+        seed=_SEED,
     )
     cache_vol.commit()
 

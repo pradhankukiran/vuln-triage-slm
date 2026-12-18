@@ -124,10 +124,14 @@ def train(
     smoke_test: bool = False,
 ) -> dict[str, Any]:
     """Run Unsloth QLoRA SFT with completion-only loss and val-only checkpointing."""
+    # Unsloth must be imported BEFORE trl/transformers/peft so all patches apply.
+    # isort: off
+    import unsloth  # noqa: F401
+    from unsloth.chat_templates import train_on_responses_only
     import torch
     from datasets import Dataset
     from trl import SFTConfig, SFTTrainer
-    from unsloth.chat_templates import train_on_responses_only
+    # isort: on
 
     cfg = load_train_config(config_path)
     tcfg = cfg["training"]
