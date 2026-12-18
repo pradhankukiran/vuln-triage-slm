@@ -33,6 +33,7 @@ training:
   weight_decay: 0.01
   bf16: true
   use_gradient_checkpointing: unsloth
+  group_by_length: true # avoids padding 237-tok CVEs to ~1.8k-tok patch diffs
   logging_steps: 10
   eval_strategy: steps
   eval_steps: 200
@@ -47,13 +48,13 @@ training:
 
 inference:
   max_new_tokens: 128
-  batch_size: 8
+  batch_size: 12
 
 modal:
   app_name: vuln-triage-slm
   gpu: L40S # 48 GB ($1.99/hr) - comfortable headroom vs tight 24 GB L4
   gpu_hourly_usd: 1.99
-  timeout_seconds: 7200
+  timeout_seconds: 14400
   volume_name: vuln-triage-cache
   cache_dir: /cache
   smoke_test_steps: 15

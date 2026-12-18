@@ -216,6 +216,7 @@ def train(
         metric_for_best_model=str(tcfg["metric_for_best_model"]),
         greater_is_better=bool(tcfg["greater_is_better"]),
         optim="adamw_8bit",
+        group_by_length=bool(tcfg.get("group_by_length", False)),
         seed=int(cfg["seed"]),
         dataloader_num_workers=0,
         dataset_num_proc=1,
@@ -341,13 +342,16 @@ def generate_predictions(
         for r in rows
     ]
 
-    preds: list[dict[str, Any]] = []
+    # Sort by prompt length so short CVEs aren't padded to long patch diffs in a batch.
+    order = sorted(range(len(prompts)), key=lambda idx: len(prompts[idx]))
+    preds_by_idx: dict[int, dict[str, Any]] = {}
     total = len(prompts)
     t_start = time.perf_counter()
 
     for i in range(0, total, bs):
-        batch_rows = rows[i : i + bs]
-        batch_prompts = prompts[i : i + bs]
+        batch_idxs = order[i : i + bs]
+        batch_rows = [rows[idx] for idx in batch_idxs]
+        batch_prompts = [prompts[idx] for idx in batch_idxs]
         enc = tok(
             batch_prompts,
             return_tensors="pt",
@@ -370,24 +374,23 @@ def generate_predictions(
         per_item_ms = b_ms / len(batch_rows)
 
         gen_tokens = out[:, prompt_len:]
-        for row, tok_ids in zip(batch_rows, gen_tokens):
+        pad_id = int(tok.pad_token_id)
+        for idx, row, tok_ids in zip(batch_idxs, batch_rows, gen_tokens):
             raw_text = tok.decode(tok_ids, skip_special_tokens=False)
-            # Count non-pad generated tokens until first stop marker
-            pad_id = int(tok.pad_token_id)
             n_out = int((tok_ids != pad_id).sum().item())
-            preds.append(
-                {
-                    "example_id": row["example_id"],
-                    "vuln_id": row["vuln_id"],
-                    "task": row["task"],
-                    "raw_output": raw_text,
-                    "latency_ms": round(per_item_ms, 2),
-                    "output_tokens": n_out,
-                }
-            )
+            preds_by_idx[idx] = {
+                "example_id": row["example_id"],
+                "vuln_id": row["vuln_id"],
+                "task": row["task"],
+                "raw_output": raw_text,
+                "latency_ms": round(per_item_ms, 2),
+                "output_tokens": n_out,
+            }
         if (i // bs) % 10 == 0 or i + bs >= total:
             elapsed = time.perf_counter() - t_start
             print(f"  generated {min(i + bs, total)}/{total} ({elapsed:.1f}s)")
+
+    preds = [preds_by_idx[idx] for idx in range(total)]
 
     predictions_out.parent.mkdir(parents=True, exist_ok=True)
     with predictions_out.open("w", encoding="utf-8") as f:
