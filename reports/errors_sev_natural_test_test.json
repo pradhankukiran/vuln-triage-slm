@@ -1,0 +1,204 @@
+{
+  "severity": [
+    {
+      "example_id": "te-sev-CVE-1999-0142",
+      "vuln_id": "CVE-1999-0142",
+      "fields": [
+        "severity"
+      ],
+      "gold": {
+        "severity": "High"
+      },
+      "pred": {
+        "severity": "Medium"
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\"}<|end_message|>",
+      "meta": {
+        "cvss_version": "2.0",
+        "cvss_score": 7.5,
+        "is_vuldb_boilerplate": false
+      }
+    },
+    {
+      "example_id": "te-sev-CVE-1999-0350",
+      "vuln_id": "CVE-1999-0350",
+      "fields": [
+        "severity"
+      ],
+      "gold": {
+        "severity": "Medium"
+      },
+      "pred": {
+        "severity": "High"
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"High\"}<|end_message|>",
+      "meta": {
+        "cvss_version": "2.0",
+        "cvss_score": 6.2,
+        "is_vuldb_boilerplate": false
+      }
+    },
+    {
+      "example_id": "te-sev-CVE-2000-0437",
+      "vuln_id": "CVE-2000-0437",
+      "fields": [
+        "severity"
+      ],
+      "gold": {
+        "severity": "Critical"
+      },
+      "pred": {
+        "severity": "High"
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"High\"}<|end_message|>",
+      "meta": {
+        "cvss_version": "2.0",
+        "cvss_score": 10.0,
+        "is_vuldb_boilerplate": false
+      }
+    },
+    {
+      "example_id": "te-sev-CVE-2001-0950",
+      "vuln_id": "CVE-2001-0950",
+      "fields": [
+        "severity"
+      ],
+      "gold": {
+        "severity": "High"
+      },
+      "pred": {
+        "severity": "Medium"
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\"}<|end_message|>",
+      "meta": {
+        "cvss_version": "3.1",
+        "cvss_score": 7.5,
+        "is_vuldb_boilerplate": false
+      }
+    },
+    {
+      "example_id": "te-sev-CVE-2002-0238",
+      "vuln_id": "CVE-2002-0238",
+      "fields": [
+        "severity"
+      ],
+      "gold": {
+        "severity": "High"
+      },
+      "pred": {
+        "severity": "Medium"
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\"}<|end_message|>",
+      "meta": {
+        "cvss_version": "2.0",
+        "cvss_score": 7.5,
+        "is_vuldb_boilerplate": false
+      }
+    },
+    {
+      "example_id": "te-sev-CVE-2004-0484",
+      "vuln_id": "CVE-2004-0484",
+      "fields": [
+        "severity"
+      ],
+      "gold": {
+        "severity": "Low"
+      },
+      "pred": {
+        "severity": "Medium"
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\"}<|end_message|>",
+      "meta": {
+        "cvss_version": "2.0",
+        "cvss_score": 2.6,
+        "is_vuldb_boilerplate": false
+      }
+    },
+    {
+      "example_id": "te-sev-CVE-2004-1295",
+      "vuln_id": "CVE-2004-1295",
+      "fields": [
+        "severity"
+      ],
+      "gold": {
+        "severity": "Low"
+      },
+      "pred": {
+        "severity": "Medium"
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\"}<|end_message|>",
+      "meta": {
+        "cvss_version": "2.0",
+        "cvss_score": 2.1,
+        "is_vuldb_boilerplate": false
+      }
+    },
+    {
+      "example_id": "te-sev-CVE-2005-0510",
+      "vuln_id": "CVE-2005-0510",
+      "fields": [
+        "severity"
+      ],
+      "gold": {
+        "severity": "Low"
+      },
+      "pred": {
+        "severity": "Medium"
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Medium\"}<|end_message|>",
+      "meta": {
+        "cvss_version": "2.0",
+        "cvss_score": 2.1,
+        "is_vuldb_boilerplate": false
+      }
+    },
+    {
+      "example_id": "te-sev-CVE-2005-0581",
+      "vuln_id": "CVE-2005-0581",
+      "fields": [
+        "severity"
+      ],
+      "gold": {
+        "severity": "Medium"
+      },
+      "pred": {
+        "severity": "High"
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"High\"}<|end_message|>",
+      "meta": {
+        "cvss_version": "2.0",
+        "cvss_score": 4.6,
+        "is_vuldb_boilerplate": false
+      }
+    },
+    {
+      "example_id": "te-sev-CVE-2005-0912",
+      "vuln_id": "CVE-2005-0912",
+      "fields": [
+        "severity"
+      ],
+      "gold": {
+        "severity": "High"
+      },
+      "pred": {
+        "severity": "Critical"
+      },
+      "error": null,
+      "raw_output": "<|content_text|>{\"severity\":\"Critical\"}<|end_message|>",
+      "meta": {
+        "cvss_version": "2.0",
+        "cvss_score": 7.5,
+        "is_vuldb_boilerplate": false
+      }
+    }
+  ]
+}

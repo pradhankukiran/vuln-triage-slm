@@ -1,0 +1,109 @@
+{
+  "format_health": {
+    "n": 1000,
+    "missing_predictions": 0,
+    "raw_json_parse_rate": 1.0,
+    "raw_schema_pass_rate": 1.0,
+    "fence_stripped_schema_pass_rate": 1.0,
+    "by_task": {
+      "severity": {
+        "n": 1000,
+        "raw_json_parse_rate": 1.0,
+        "raw_schema_pass_rate": 1.0,
+        "fence_stripped_schema_pass_rate": 1.0,
+        "errors": {}
+      }
+    }
+  },
+  "severity": {
+    "n": 1000,
+    "valid_pred_rate": 1.0,
+    "accuracy": 0.639,
+    "macro_f1": 0.4175,
+    "ordinal_mae_on_valid": 0.384,
+    "per_class": {
+      "Low": {
+        "precision": 0.6667,
+        "recall": 0.0488,
+        "f1": 0.0909,
+        "support": 41
+      },
+      "Medium": {
+        "precision": 0.6673,
+        "recall": 0.8307,
+        "f1": 0.7401,
+        "support": 449
+      },
+      "High": {
+        "precision": 0.6019,
+        "recall": 0.6327,
+        "f1": 0.6169,
+        "support": 392
+      },
+      "Critical": {
+        "precision": 0.6154,
+        "recall": 0.1356,
+        "f1": 0.2222,
+        "support": 118
+      }
+    },
+    "by_cvss_version_acc": {
+      "2.0": {
+        "n": 147,
+        "accuracy": 0.5646
+      },
+      "3.0": {
+        "n": 105,
+        "accuracy": 0.6571
+      },
+      "3.1": {
+        "n": 620,
+        "accuracy": 0.6565
+      },
+      "4.0": {
+        "n": 128,
+        "accuracy": 0.625
+      }
+    },
+    "confusion": {
+      "Low": {
+        "Low": 2,
+        "Medium": 34,
+        "High": 5,
+        "Critical": 0,
+        "INVALID": 0
+      },
+      "Medium": {
+        "Low": 1,
+        "Medium": 373,
+        "High": 73,
+        "Critical": 2,
+        "INVALID": 0
+      },
+      "High": {
+        "Low": 0,
+        "Medium": 136,
+        "High": 248,
+        "Critical": 8,
+        "INVALID": 0
+      },
+      "Critical": {
+        "Low": 0,
+        "Medium": 16,
+        "High": 86,
+        "Critical": 16,
+        "INVALID": 0
+      }
+    }
+  },
+  "latency_ms": {
+    "n": 1000,
+    "mean": 347.2,
+    "p50": 222.13,
+    "p95": 1426.32
+  },
+  "output_tokens": {
+    "mean": 11.0,
+    "p95": 11.0
+  }
+}
